@@ -1,5 +1,5 @@
 package com.example.auth.security;
-
+import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,8 +26,20 @@ public class JwtUtil {
                                 System.currentTimeMillis()
                                         + expiration))
                 .signWith(
-                        Keys.hmacShaKeyFor(
-                                secret.getBytes()))
+                        Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret)))
                 .compact();
     }
+    public boolean validateToken(String token) {
+
+    Jwts.parser()
+            .verifyWith(
+                    Keys.hmacShaKeyFor(
+                            Decoders.BASE64.decode(secret)
+                    )
+            )
+            .build()
+            .parseSignedClaims(token);
+
+    return true;
+}
 }
