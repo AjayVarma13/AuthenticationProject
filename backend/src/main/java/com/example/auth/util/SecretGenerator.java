@@ -9,14 +9,11 @@ public class SecretGenerator {
 
         byte[] key = new byte[64];
 
-        SecureRandom secureRandom =
-                new SecureRandom();
-
+        SecureRandom secureRandom = new SecureRandom();
         secureRandom.nextBytes(key);
 
-        String secret =
-                Base64.getEncoder()
-                        .encodeToString(key);
+        String secret = Base64.getEncoder()
+                .encodeToString(key);
 
         System.out.println(secret);
     }

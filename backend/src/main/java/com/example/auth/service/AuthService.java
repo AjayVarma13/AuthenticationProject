@@ -85,4 +85,8 @@ public class AuthService {
         return jwtUtil.generateToken(
                 user.getUsername());
     }
+    public boolean validateToken(String token) {
+
+    return jwtUtil.validateToken(token);
+}
 }

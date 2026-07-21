@@ -46,4 +46,11 @@ public class AuthController {
                         "token",
                         token));
     }
+ @GetMapping("/validate")
+public ResponseEntity<Boolean> validateToken(
+        @RequestParam String token) {
+
+    return ResponseEntity.ok(
+            service.validateToken(token));
+}
 }

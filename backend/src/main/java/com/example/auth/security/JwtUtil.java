@@ -1,11 +1,15 @@
 package com.example.auth.security;
-import io.jsonwebtoken.io.Decoders;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.security.Keys;
+import java.util.Date;
+
+import javax.crypto.SecretKey;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import java.util.Date;
+import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.io.Decoders;
+import io.jsonwebtoken.security.Keys;
 
 @Component
 public class JwtUtil {
@@ -18,28 +22,43 @@ public class JwtUtil {
 
     public String generateToken(String username) {
 
+        SecretKey key =
+                Keys.hmacShaKeyFor(
+                        Decoders.BASE64.decode(secret)
+                );
+
         return Jwts.builder()
                 .subject(username)
                 .issuedAt(new Date())
                 .expiration(
                         new Date(
                                 System.currentTimeMillis()
-                                        + expiration))
-                .signWith(
-                        Keys.hmacShaKeyFor(Decoders.BASE64.decode(secret)))
+                                        + expiration
+                        )
+                )
+                .signWith(key, Jwts.SIG.HS512)
                 .compact();
     }
+
     public boolean validateToken(String token) {
 
-    Jwts.parser()
-            .verifyWith(
+        try {
+
+            SecretKey key =
                     Keys.hmacShaKeyFor(
                             Decoders.BASE64.decode(secret)
-                    )
-            )
-            .build()
-            .parseSignedClaims(token);
+                    );
 
-    return true;
-}
+            Jwts.parser()
+                    .verifyWith(key)
+                    .build()
+                    .parseSignedClaims(token);
+
+            return true;
+
+        } catch (JwtException e) {
+
+            return false;
+        }
+    }
 }
